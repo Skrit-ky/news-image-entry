@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from shutil import copyfile
+from shutil import SameFileError, copyfile
 
 
 def main():
@@ -8,9 +8,11 @@ def main():
     output = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
     output.mkdir(parents=True, exist_ok=True)
     destination = output / source.name
-    if destination.exists() and source.samefile(destination):
+    try:
+        copyfile(source, destination)
+    except SameFileError:
+        # The source already occupies the requested output path.
         return
-    copyfile(source, destination)
 
 
 if __name__ == "__main__":
